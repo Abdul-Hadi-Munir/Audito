@@ -1,0 +1,22 @@
+name: SQE Tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r requirements-test.txt
+      - name: Run all baseline categories
+        run: |
+          mkdir -p reports
+          python -m pytest -v --junitxml=reports/results.xml --cov=flaskr --cov-branch --cov-report=term-missing --cov-report=html:reports/coverage
+      - name: Save test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sqe-test-results
+          path: reports/
